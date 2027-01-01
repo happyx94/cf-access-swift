@@ -1,0 +1,51 @@
+name: macOS run
+run-name: macOS run ${{ inputs.caller }}
+
+# Started by macos-gate.yml, which waits for it and tries again when GitHub has no
+# macOS runner. Start that one by hand, not this, so a missing runner doesn't fail a run.
+on:
+  workflow_dispatch:
+    inputs:
+      caller:
+        description: Set by macos-gate.yml
+        required: false
+        default: manual
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build (warnings as errors)
+        run: swift build -Xswiftc -warnings-as-errors
+      - name: Test
+        shell: bash
+        run: swift test 2>&1 | tee test.log; test ${PIPESTATUS[0]} -eq 0
+      - name: Check the tests ran
+        shell: bash
+        run: |
+          for suite in DetectorTests FlowTests HostMatcherTests ServiceTokenTests AccessTokenTests; do
+            grep -q "Test Suite '$suite' passed" test.log || { echo "$suite did not run"; exit 1; }
+          done
+      - name: Apple platform builds
+        shell: bash
+        run: |
+          # Xcode names the scheme after the package or the product depending on the package layout, so look it up.
+          xcodebuild -list
+          scheme=$(xcodebuild -list -json | python3 -c 'import json,sys; d=json.load(sys.stdin); w=d.get("workspace") or d.get("project"); s=w["schemes"]; print(next((x for x in s if x.endswith("-Package")), s[0]))')
+          echo "scheme: $scheme"
+          platforms="iOS tvOS watchOS"
+          # visionOS needs Apple silicon; the Intel image can't build for it.
+          if xcodebuild -showdestinations -scheme "$scheme" | grep -q "platform:visionOS,"; then platforms="$platforms visionOS"; fi
+          for p in $platforms; do
+            echo "::group::$p"
+            xcodebuild -scheme "$scheme" -destination "generic/platform=$p" build CODE_SIGNING_ALLOWED=NO -quiet
+            echo "::endgroup::"
+          done

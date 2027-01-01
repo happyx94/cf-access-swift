@@ -10,15 +10,15 @@ Point `URLSession` at an app behind Access and you get a 302 to a login page, th
 - a sign-in can run once (for example a web view login) and the request is retried
 - redirects never carry these credentials to another host
 
-No dependencies, Swift 6 language mode, Apple platforms and Linux. It is the Swift counterpart of [go-cf-access](https://github.com/happyx94/go-cf-access) and [okhttp-cf-access](https://github.com/happyx94/okhttp-cf-access). Not affiliated with Cloudflare.
+No dependencies, Swift 6 language mode, Apple platforms, Linux and Android. It is the Swift counterpart of [go-cf-access](https://github.com/happyx94/go-cf-access) and [okhttp-cf-access](https://github.com/happyx94/okhttp-cf-access). Not affiliated with Cloudflare.
 
 ## Install
 
 ```swift
-.package(url: "https://github.com/happyx94/cf-access-swift.git", branch: "main"),
+.package(url: "https://github.com/happyx94/cf-access-swift.git", from: "0.1.0"),
 ```
 
-Then add `.product(name: "CFAccess", package: "cf-access-swift")` to your target. Needs Swift 6.0 or newer, macOS 13, iOS 16, tvOS 16, watchOS 9 or visionOS 1.
+Then add `.product(name: "CFAccess", package: "cf-access-swift")` to your target. Needs Swift 6.0 or newer, macOS 13, iOS 16, tvOS 16, watchOS 9, visionOS 1, Linux or Android.
 
 ## Service token
 
