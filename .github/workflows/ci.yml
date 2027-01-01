@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux (Swift ${{ matrix.swift }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: swift:${{ matrix.swift }}
+    strategy:
+      fail-fast: false
+      matrix:
+        swift: ["6.0", "6.4"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build (release, warnings as errors)
+        run: swift build -c release -Xswiftc -warnings-as-errors
+      - name: Test
+        shell: bash
+        run: swift test 2>&1 | tee test.log; test ${PIPESTATUS[0]} -eq 0
+      - name: Check nothing was skipped
+        shell: bash
+        run: |
+          if grep -E "Test Case .* skipped" test.log; then echo "tests were skipped"; exit 1; fi
+
+  docs:
+    name: Docs (DocC, warnings as errors)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: swift:6.4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The plugin is added only here so the package itself stays dependency free.
+      - name: Add swift-docc-plugin
+        run: swift package add-dependency https://github.com/swiftlang/swift-docc-plugin --up-to-next-minor-from 1.4.0
+      - name: Build docs
+        run: swift package generate-documentation --target CFAccess --warnings-as-errors
