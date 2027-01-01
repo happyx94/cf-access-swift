@@ -1,5 +1,9 @@
 # cf-access-swift
 
+[![CI](https://github.com/happyx94/cf-access-swift/actions/workflows/ci.yml/badge.svg)](https://github.com/happyx94/cf-access-swift/actions/workflows/ci.yml)
+[![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fhappyx94%2Fcf-access-swift%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/happyx94/cf-access-swift)
+[![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fhappyx94%2Fcf-access-swift%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/happyx94/cf-access-swift)
+
 Swift client support for apps behind [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/).
 
 Point `URLSession` at an app behind Access and you get a 302 to a login page, then an HTML page where you expected JSON. Lots of iOS and macOS apps for self-hosted servers end up hand-writing the `CF-Access-Client-Id` headers for this, usually without thinking about redirects or expiry. This package does it once:
